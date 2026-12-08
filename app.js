@@ -77,3 +77,35 @@ if (signup) {
     location.href = WA + encodeURIComponent(lines.join('\n'));
   });
 }
+
+// страница курсов: одна кнопка, надпись меняется вместе с выбранным курсом
+const pick = document.querySelector('[data-pick]');
+if (pick) {
+  const rows = [...pick.querySelectorAll('.course')];
+  const dots = [...pick.querySelectorAll('.dots i')];
+  const name = pick.querySelector('[data-pick-name]');
+  const btn = pick.querySelector('[data-pick-btn]');
+  let current = rows[0];
+  const choose = (row) => {
+    if (row === current) return;
+    current = row;
+    rows.forEach((r, i) => {
+      const on = r === row;
+      r.classList.toggle('on', on);
+      r.querySelector('button').setAttribute('aria-pressed', on);
+      dots[i].classList.toggle('on', on);
+    });
+    name.textContent = row.dataset.name;
+    btn.textContent = row.dataset.btn;
+    btn.href = row.dataset.href;
+    [name, btn].forEach((el) => { el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); });
+  };
+  rows.forEach((r) => r.addEventListener('click', () => choose(r)));
+  addEventListener('scroll', () => {
+    const line = innerHeight * 0.55;
+    const passed = rows.filter((r) => r.getBoundingClientRect().top < line);
+    choose(passed[passed.length - 1] || rows[0]);
+  }, { passive: true });
+  const fromLink = rows.find((r) => '#' + r.id === location.hash);
+  if (fromLink) setTimeout(() => choose(fromLink), 600);
+}
