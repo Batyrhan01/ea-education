@@ -190,3 +190,4 @@ footer{background:var(--navy);color:#c9cad8;padding:56px 0 40px;font-size:15px;b
   *{animation:none!important;transition:none!important}
   .big .leaf{opacity:1}
 }
+*,*::before{font-variant-numeric:lining-nums}
