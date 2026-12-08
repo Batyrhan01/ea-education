@@ -16,51 +16,7 @@ if (sticky) {
     list.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
     sticky.classList.toggle('away', seen.size > 0);
   });
-  document.querySelectorAll('.hero .actions, .band, footer').forEach((el) => io.observe(el));
-}
-
-// выбор направления на главной
-const finder = document.querySelector('[data-finder]');
-if (finder) {
-  const tabs = [...finder.querySelectorAll('[role=tab]')];
-  const select = (tab) => {
-    tabs.forEach((t) => {
-      const on = t === tab;
-      t.setAttribute('aria-selected', on);
-      t.tabIndex = on ? 0 : -1;
-      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
-    });
-  };
-  tabs.forEach((t, i) => {
-    t.tabIndex = i ? -1 : 0;
-    t.addEventListener('click', () => select(t));
-    t.addEventListener('keydown', (e) => {
-      const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-      if (!step) return;
-      e.preventDefault();
-      const next = tabs[(i + step + tabs.length) % tabs.length];
-      select(next);
-      next.focus();
-    });
-  });
-}
-
-// расчёт пакета
-const calc = document.querySelector('[data-calc]');
-if (calc) {
-  const data = {
-    solo8: ['45 000 ₸', 'около 5 625 ₸ за занятие', 'индивидуально, 8 занятий'],
-    solo12: ['65 000 ₸', 'около 5 420 ₸ за занятие', 'индивидуально, 12 занятий'],
-    pair: ['35 000 ₸', 'с человека, около 4 375 ₸ за занятие', 'в паре, 8 занятий'],
-  };
-  const update = () => {
-    const [sum, per, name] = data[new FormData(calc).get('f')];
-    calc.querySelector('[data-sum]').textContent = sum;
-    calc.querySelector('[data-per]').textContent = per;
-    calc.querySelector('[data-send]').href = WA + encodeURIComponent(`Здравствуйте! Интересует формат: ${name}, ${sum}.`);
-  };
-  calc.addEventListener('change', update);
-  update();
+  document.querySelectorAll('.hero .actions, .band, .after, footer').forEach((el) => io.observe(el));
 }
 
 // запись на пробный урок
@@ -108,4 +64,44 @@ if (pick) {
   }, { passive: true });
   const fromLink = rows.find((r) => '#' + r.id === location.hash);
   if (fromLink) setTimeout(() => choose(fromLink), 600);
+}
+
+// страница преподавателей: одна кнопка на всех
+const choose = document.querySelector('[data-choose]');
+if (choose) {
+  const chips = [...choose.querySelectorAll('[data-who]')];
+  const link = choose.querySelector('[data-choose-btn]');
+  chips.forEach((chip) => chip.addEventListener('click', () => {
+    chips.forEach((c) => c.setAttribute('aria-pressed', c === chip));
+    const who = chip.dataset.who;
+    link.href = WA + encodeURIComponent('Здравствуйте! Хочу записаться на бесплатный пробный урок китайского.' + (who ? ' Преподаватель: ' + who + '.' : ''));
+  }));
+}
+
+// тоны: гудок, высота которого идёт как голос
+const tones = document.querySelector('[data-tones]');
+if (tones) {
+  const contours = [[330, 330], [220, 330], [220, 165, 280], [350, 160]];
+  let audio;
+  tones.querySelectorAll('[data-tone]').forEach((btn) => btn.addEventListener('click', () => {
+    btn.classList.remove('play'); void btn.offsetWidth; btn.classList.add('play');
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    audio = audio || new Ctx();
+    audio.resume();
+    const curve = contours[btn.dataset.tone];
+    const t = audio.currentTime;
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(curve[0], t);
+    curve.slice(1).forEach((f, i) => osc.frequency.linearRampToValueAtTime(f, t + 0.8 * (i + 1) / (curve.length - 1)));
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.25, t + 0.05);
+    gain.gain.setValueAtTime(0.25, t + 0.7);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+    osc.connect(gain).connect(audio.destination);
+    osc.start(t);
+    osc.stop(t + 0.9);
+  }));
 }
