@@ -1,23 +1,16 @@
 const WA = 'https://wa.me/77774055805?text=';
 
-// меню на телефоне
+// меню на телефоне: закрывается по кнопке, по пункту, тапом мимо и клавишей Esc
 const burger = document.querySelector('.burger');
 const nav = document.getElementById('nav');
-burger.addEventListener('click', () => {
-  const open = nav.classList.toggle('open');
+const setMenu = (open) => {
+  nav.classList.toggle('open', open);
   burger.setAttribute('aria-expanded', open);
-});
-
-// кнопка внизу прячется, пока на экране есть такая же кнопка или подвал
-const sticky = document.querySelector('.sticky');
-if (sticky) {
-  const seen = new Set();
-  const io = new IntersectionObserver((list) => {
-    list.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
-    sticky.classList.toggle('away', seen.size > 0);
-  });
-  document.querySelectorAll('.hero .actions, .band, .after, footer').forEach((el) => io.observe(el));
-}
+};
+burger.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+document.addEventListener('click', (e) => { if (!e.target.closest('.top')) setMenu(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 
 // запись на пробный урок
 const signup = document.querySelector('[data-signup]');
@@ -85,6 +78,8 @@ if (tones) {
   let audio;
   tones.querySelectorAll('[data-tone]').forEach((btn) => btn.addEventListener('click', () => {
     btn.classList.remove('play'); void btn.offsetWidth; btn.classList.add('play');
+    // на айфоне иначе молчит при включённом беззвучном режиме
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
     audio = audio || new Ctx();

@@ -136,13 +136,12 @@ footer{background:var(--navy);color:#c9cad8;padding:56px 0 40px;font-size:15px;b
 .foot p{margin-bottom:12px;max-width:26em}
 .foot-links{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .foot a{text-decoration:none}.foot a:hover{text-decoration:underline}
-.sticky.btn{display:none}
 
-@media (max-width:1180px){
+@media (max-width:1180px) and (min-width:1021px){
   .top-cta{display:none}
 }
 @media (max-width:1020px){
-  .burger{display:inline-flex;min-height:42px;padding:8px 14px;background:transparent;color:var(--milk);border:1px solid rgba(247,243,234,.4);border-radius:6px;font:500 15px var(--sans);align-items:center;cursor:pointer}
+  .burger{display:grid;place-items:center;width:44px;height:44px;flex:none;background:transparent;color:var(--milk);border:1px solid rgba(247,243,234,.4);border-radius:6px;cursor:pointer}
   .top nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;background:var(--navy);padding:6px var(--pad) 16px;border-bottom:1px solid rgba(247,243,234,.2)}
   .top nav.open{display:flex}
   .top nav a{padding:11px 0;font-size:17px;border:0}
@@ -154,7 +153,7 @@ footer{background:var(--navy);color:#c9cad8;padding:56px 0 40px;font-size:15px;b
   .team,.unis{grid-template-columns:minmax(0,1fr)}
   .pick{display:block}
   .course{padding-left:20px}
-  .pick-card{position:sticky;top:auto;bottom:10px;margin-top:18px;padding:14px 16px 16px;gap:10px;box-shadow:0 8px 24px rgba(24,26,54,.35)}
+  .pick-card{margin-top:18px;padding:14px 16px 16px;gap:10px;box-shadow:0 8px 24px rgba(24,26,54,.35)}
   .pick-name{font-size:21px;min-height:0}
   .pick-card .dots,.pick-note{display:none}
 }
@@ -163,9 +162,6 @@ footer{background:var(--navy);color:#c9cad8;padding:56px 0 40px;font-size:15px;b
   .teacher{grid-template-columns:minmax(0,1fr);padding:22px}
   .teacher .face{width:120px;margin:0}
   .hero .actions .btn{width:100%}
-  footer{padding-bottom:110px}
-  .sticky.btn{display:flex;position:fixed;left:14px;right:14px;bottom:12px;z-index:30;box-shadow:0 8px 24px rgba(24,26,54,.35);border-color:var(--sky);background:var(--sky);color:var(--navy);transition:transform .25s,visibility .25s}
-  .sticky.btn.away{transform:translateY(140%);visibility:hidden}
 }
 .top nav{gap:20px}
 .sec.white{background:var(--paper)}
@@ -256,8 +252,57 @@ footer{background:var(--navy);color:#c9cad8;padding:56px 0 40px;font-size:15px;b
 }
 *,*::before{font-variant-numeric:lining-nums}
 @media (max-width:1020px){
-  html{scroll-padding-bottom:150px}
-  .burger{min-height:44px;min-width:64px}
   .foot-links{gap:0}
   .foot-links a,.contacts a,.row-title .link,.sec-title .link,.foot div>p a{display:inline-flex;align-items:center;min-height:44px}
+}
+
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a,button,summary,label{-webkit-tap-highlight-color:rgba(76,135,189,.18)}
+.burger i,.burger i::before,.burger i::after{display:block;width:20px;height:2px;border-radius:2px;background:currentColor;content:''}
+.burger i{position:relative}
+.burger i::before,.burger i::after{position:absolute;left:0}
+.burger i::before{top:-6px}.burger i::after{top:6px}
+@media (max-width:1020px){
+  .top{gap:10px;padding-left:16px;padding-right:16px;min-height:68px}
+  .top .top-cta{min-height:44px;padding:8px 14px;font-size:14.5px;white-space:nowrap}
+  /* курсы: кнопка выбранного курса держится под шапкой, а не у нижнего края */
+  .pick{display:flex;flex-direction:column}
+  .pick-card{order:-1;position:sticky;top:68px;z-index:5;margin:0 0 8px;border-radius:10px}
+  .course{scroll-margin-top:210px}
+  .lesson>.photo{max-width:250px}
+}
+@media (max-width:420px){
+  .brand{gap:8px;min-width:0}
+  .brand small{display:none}
+  .brand b{font-size:19px}
+  .brand .emblem.mini{width:40px;height:40px}
+}
+@media (max-width:359px){
+  .brand b{display:none}
+}
+@media (max-height:500px) and (max-width:1020px){
+  .pick-card{position:static}
+}
+/* на сенсорном экране «наведение» залипает после нажатия: отключаем сдвиги */
+@media (hover:none){
+  .btn:hover{transform:none}
+  .index a:hover{background:none;padding-left:0;padding-right:0}
+  .index a:active{background:var(--paper)}
+  .tones button:hover{background:none}
+  .btn:active{transform:scale(.98)}
+}
+
+@media (max-width:1020px){
+  /* меню прокручивается, если не влезает по высоте (телефон боком) */
+  .top nav{max-height:calc(100vh - 68px);max-height:calc(100dvh - 68px);overflow-y:auto;overscroll-behavior:contain}
+  /* курсы: плашка во всю ширину, чтобы текст не выглядывал сбоку */
+  .pick-card{align-self:stretch;margin:0 calc(var(--pad) * -1) 8px;border-radius:0;padding:12px var(--pad) 14px}
+  .pick-card .btn{justify-content:center;width:100%}
+  .course h2 button{min-height:44px}
+  /* фото тренажёра: показываем планшет, а не рукав */
+  .lesson>.photo[src*="trenazher"]{aspect-ratio:1/1;object-fit:cover;object-position:center 92%}
+  .foot-links{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;justify-items:start}
+}
+@media (max-width:359px){
+  .hero .btn{width:100%;justify-content:center;padding-left:10px;padding-right:10px;font-size:15px}
 }
